@@ -38,7 +38,7 @@ plt.style.use('bmh')
 plt.rcParams['axes.facecolor'] = 'white'
 
 IMAGE_DIR = Path("../images")
-DATA_DIR = Path("../../output/data_yipeng3/qrf")
+DATA_DIR = Path("../../output/data_yipeng3_v2/qrf")
 
 IMAGE_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -75,15 +75,27 @@ val_days = np.load(DATA_DIR / 'val-days.npy', allow_pickle=True)
 test_mmsis = np.load(DATA_DIR / 'test-mmsis.npy', allow_pickle=True)
 test_days = np.load(DATA_DIR / 'test-days.npy', allow_pickle=True)
 
+import pickle
+
+VERSION = 'third'
+PARAM_NAMES = ["n_estimators", "max_depth", "eta", "subsample"]  # same order as param_grid
+
+def load_best_hyper(suffix, version=VERSION):
+    path = f"../../output/models/xgboost/hyperparam-{version}-{suffix}-yipeng3.pkl"
+    with open(path, "rb") as f:
+        grid_search_res = pickle.load(f)
+
+    best_params_tuple, best_loss = min(
+        ((params, min(losses)) for params, losses in grid_search_res.items()),
+        key=lambda x: x[1],
+    )
+    print(PARAM_NAMES, best_params_tuple)
+    print(f"{suffix}: best loss {best_loss:.6f}")
+    return dict(zip(PARAM_NAMES, best_params_tuple))
 
 # ## Delta COG
 
-best_hyper = {
-    'n_estimators': 128,
-    'max_depth': 4,
-    'eta': 0.05,
-    'subsample': 0.6
-}
+best_hyper = load_best_hyper('cog')
 
 var_num = 0
 
@@ -151,6 +163,7 @@ plt.close(fig)
 # ## Delta DIF
 
 var_num = 1
+best_hyper = load_best_hyper('delta-dif')
 
 model_low = xgb.XGBRegressor(
     objective='reg:quantileerror',
@@ -215,12 +228,7 @@ plt.close(fig)
 
 # ## DIF
 
-best_hyper = {
-    'n_estimators': 128,
-    'max_depth': 4,
-    'eta': 0.05,
-    'subsample': 1.0
-}
+best_hyper = load_best_hyper('dif')
 
 var_num = 2
 
@@ -373,12 +381,11 @@ plt.scatter(
 plt.legend(fontsize=20)
 
 plt.tight_layout()
+# TODO: revert back to .tif format
 plt.savefig(
-    IMAGE_DIR / 'dif-xgboost-yipeng3.tif', 
+    IMAGE_DIR / 'dif-xgboost-yipeng3.pdf',
     bbox_inches='tight',
-    format="tiff",
-    dpi=1000,
-    pil_kwargs={"compression": "tiff_lzw"}
+    format="pdf"
 )
 plt.close(fig)
 
@@ -386,7 +393,6 @@ print(
     'YI-PENG 3 DIF fraction of points inside PI (first 75 steps):',
     (75 - len(anomalies_y)) / 75
 )
-
 
 features = [
     'SPEED', 'COURSE', 'currentSpeed', 'gust', 'swellHeight',

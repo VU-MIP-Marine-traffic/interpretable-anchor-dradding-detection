@@ -56,7 +56,9 @@ ANGLE_COLS = [
 ]
 OUTPUTS = [ 'COURSE-dif', 'delta_dif', 'dif' ]
 
-os.makedirs(f'output/data_yipeng3/{MODE}', exist_ok=True)
+OUTPUT_DIR = f'output/data_yipeng3_v2/{MODE}'
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+
 
 def merge_with_meteo(
     row: pd.Series,
@@ -142,21 +144,31 @@ def prepare_time_series(
     return X_arr[n_lags:-n_lags, :, :], y_arr[n_lags:-n_lags, :, :]
 
 
-def partition_groups(mmsi_day):
+def partition_groups_by_time(mmsi_day, train_frac=0.7, val_frac=0.15):
+    """
+    Chronological split: earliest days -> train, next -> val, latest -> test.
+    
+    Written with the help of Claude Sonnet 5.5
+    """
 
-    groups_shuffled = mmsi_day.copy()
-    random.shuffle( mmsi_day )
+    days = sorted({day for _, day in mmsi_day})
+    n = len(days)
+    n_train = int(train_frac * n)
+    n_val = int((train_frac + val_frac) * n)
 
-    n = len(mmsi_day)
-    n_train = int(0.7 * n)
-    n_val = int( 0.85 * n )
+    train_days = set(days[:n_train])
+    val_days_ = set(days[n_train:n_val])
+    test_days_ = set(days[n_val:])
 
-    return (
-        groups_shuffled[:n_train],
-        groups_shuffled[n_train:n_val],
-        groups_shuffled[n_val:]
-    )
+    print('Chronological split:')
+    print(f'train starts: {days[0]}')
+    print(f'val starts:   {days[n_train]}')
+    print(f'test starts:  {days[n_val]}')
 
+    train = [g for g in mmsi_day if g[1] in train_days]
+    val = [g for g in mmsi_day if g[1] in val_days_]
+    test = [g for g in mmsi_day if g[1] in test_days_]
+    return train, val, test
 
 def belongs_in(mmsi_day, group_list):
 
@@ -310,7 +322,7 @@ if __name__ == "__main__":
     )
 
     # https://stackoverflow.com/questions/41993565/save-minmaxscaler-model-in-sklearn
-    with open(f'output/data_yipeng3/{MODE}/min-max-scaler-eagles-vezhen.pkl', 'wb+') as f:
+    with open(f'{OUTPUT_DIR}/min-max-scaler-eagles-vezhen.pkl', 'wb+') as f:
         pickle.dump( scaler, f)
 
     print(df.columns)
@@ -321,7 +333,7 @@ if __name__ == "__main__":
 
     total_mmsis_final = 0
 
-    train_groups, val_groups, test_groups = partition_groups( 
+    train_groups, val_groups, test_groups = partition_groups_by_time(
         df[['MMSI', 'day']].drop_duplicates().to_numpy().tolist()
     )
     train_counts, val_counts, test_counts = 0, 0, 0
@@ -383,12 +395,12 @@ if __name__ == "__main__":
             all_mmsis.extend( [mmsi]*X_arr.shape[0] )
             all_days.extend( [day]*X_arr.shape[0] )
 
-    np.save(f'output/data_yipeng3/{MODE}/X_train.npy', X_train)
-    np.save(f'output/data_yipeng3/{MODE}/y_train.npy', y_train)
-    np.save(f'output/data_yipeng3/{MODE}/X_val.npy', X_val)
-    np.save(f'output/data_yipeng3/{MODE}/y_val.npy', y_val)
-    np.save(f'output/data_yipeng3/{MODE}/X_test.npy', X_test)
-    np.save(f'output/data_yipeng3/{MODE}/y_test.npy', y_test)
+    np.save(f'{OUTPUT_DIR}/X_train.npy', X_train)
+    np.save(f'{OUTPUT_DIR}/y_train.npy', y_train)
+    np.save(f'{OUTPUT_DIR}/X_val.npy', X_val)
+    np.save(f'{OUTPUT_DIR}/y_val.npy', y_val)
+    np.save(f'{OUTPUT_DIR}/X_test.npy', X_test)
+    np.save(f'{OUTPUT_DIR}/y_test.npy', y_test)
 
     np.array(all_mmsis).dump(f'output/data_yipeng3/{MODE}/test-mmsis.npy')
     np.array(all_days).dump(f'output/data_yipeng3/{MODE}/test-days.npy')

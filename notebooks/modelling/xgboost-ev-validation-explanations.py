@@ -13,6 +13,8 @@
 # - Kept data input paths under ../../output/.
 # - Did not execute the script or verify runtime behavior.
 
+
+import pickle
 import xgboost as xgb
 import numpy as np
 import pandas as pd
@@ -31,13 +33,17 @@ OUTPUT_DIR = Path("../../output")
 IMAGE_DIR.mkdir(parents=True, exist_ok=True)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
+DATA_DIR = "../../output/data_eagels_vezhen_v2"
+HYPERPARAM_DIR = "../../output/models/xgboost"
+VERSION = "third"
 
-X_train = np.load('../../output/data_eagles_vezhen/qrf/X_train2.npy')
-y_train = np.load('../../output/data_eagles_vezhen/qrf/y_train2.npy')
-X_test = np.load('../../output/data_eagles_vezhen/qrf/X_test2.npy')
-y_test = np.load('../../output/data_eagles_vezhen/qrf/y_test2.npy')
-X_val = np.load('../../output/data_eagles_vezhen/qrf/X_val2.npy')
-y_val = np.load('../../output/data_eagles_vezhen/qrf/y_val2.npy')
+
+X_train = np.load(f'{DATA_DIR}/qrf/X_train2.npy')
+y_train = np.load(f'{DATA_DIR}/qrf/y_train2.npy')
+X_test = np.load(f'{DATA_DIR}/qrf/X_test2.npy')
+y_test = np.load(f'{DATA_DIR}/qrf/y_test2.npy')
+X_val = np.load(f'{DATA_DIR}/qrf/X_val2.npy')
+y_val = np.load(f'{DATA_DIR}/qrf/y_val2.npy')
 
 SLIDINGW_STEPS = 5
 N_OUT_FEATS = y_train.shape[-1]
@@ -51,25 +57,27 @@ y_test = y_test.reshape((-1, SLIDINGW_STEPS * N_OUT_FEATS))
 X_test = X_test.reshape((-1, SLIDINGW_STEPS * N_INP_FEATS))
 
 vezhen_y = np.load(
-    '../../output/data_eagles_vezhen/qrf/vezhen_y3.npy',
+    f'{DATA_DIR}/qrf/vezhen_y3.npy',
     allow_pickle=True
 ).reshape((-1, 5 * 3))
 
 vezhen_x = np.load(
-    '../../output/data_eagles_vezhen/qrf/vezhen_x3.npy',
+    f'{DATA_DIR}/qrf/vezhen_x3.npy',
     allow_pickle=True
 ).reshape((-1, 5 * 20))
 
 eagles_y = np.load(
-    '../../output/data_eagles_vezhen/qrf/eagles_y3.npy',
+    f'{DATA_DIR}/qrf/eagles_y3.npy',
     allow_pickle=True
 ).reshape((-1, 5 * 3))
 
 eagles_x = np.load(
-    '../../output/data_eagles_vezhen/qrf/eagles_x3.npy',
+    f'{DATA_DIR}/qrf/eagles_x3.npy',
     allow_pickle=True
 ).reshape((-1, 5 * 20))
 
+
+PARAM_NAMES = ["n_estimators", "max_depth", "eta", "subsample"]  # same order as param_grid
 
 FEAT_NAMES = ['Delta COG', 'Delta DIF', 'DIF']
 
@@ -113,11 +121,11 @@ def test_xgboost_feature(feat: int, feat_name: str, hyper: dict):
         y_high = model_high.predict(X_val)
 
         val_mmsis = np.load(
-            '../../output/data_eagles_vezhen/qrf/val-mmsis2.npy',
+            f'{DATA_DIR}/qrf/val-mmsis2.npy',
             allow_pickle=True
         )
         val_days = np.load(
-            '../../output/data_eagles_vezhen/qrf/val-days2.npy',
+            f'{DATA_DIR}/qrf/val-days2.npy',
             allow_pickle=True
         )
 
@@ -204,13 +212,36 @@ def test_xgboost_feature(feat: int, feat_name: str, hyper: dict):
         threshold
     )
 
+def load_best_hyper(target_variable, version=VERSION):
+    """
+    Function to load best hyperparameters
+    Co-authored by Claude Sonnet 5.5
+    """
 
-best_hyper = {
-    'n_estimators': 128,
-    'max_depth': 4,
-    'eta': 0.05,
-    'subsample': 0.8,
-}
+    path = f"{HYPERPARAM_DIR}/hyperparam-{version}-{target_variable}.pkl"
+    with open(path, "rb") as f:
+        grid_search_res = pickle.load(f)
+
+    #check if AI code is correct
+    _, worst_loss = max(
+        ((params, min(losses)) for params, losses in grid_search_res.items()),
+        key=lambda x: x[1],
+    )
+    print(f"{target_variable}: worst loss {worst_loss:.6f}")
+
+    best_params_tuple, best_loss = min(
+        ((params, min(losses)) for params, losses in grid_search_res.items()),
+        key=lambda x: x[1],
+    )
+    print(f"{target_variable}: best loss {best_loss:.6f}")
+
+    print(PARAM_NAMES, best_params_tuple)
+    return dict(zip(PARAM_NAMES, best_params_tuple))
+
+
+best_hyper_cog = load_best_hyper("cog")
+best_hyper_delta_dif = load_best_hyper("delta-dif")
+best_hyper_dif = load_best_hyper("dif")
 
 (
     eagles_true_delta_cog,
@@ -223,16 +254,8 @@ best_hyper = {
 ) = test_xgboost_feature(
     0,
     feat_name='Delta COG',
-    hyper=best_hyper
+    hyper=best_hyper_cog
 )
-
-
-best_hyper = {
-    'n_estimators': 128,
-    'max_depth': 4,
-    'eta': 0.05,
-    'subsample': 0.8,
-}
 
 (
     eagles_true_delta_dif,
@@ -245,16 +268,8 @@ best_hyper = {
 ) = test_xgboost_feature(
     1,
     feat_name='Delta DIF',
-    hyper=best_hyper
+    hyper=best_hyper_delta_dif
 )
-
-
-best_hyper = {
-    'n_estimators': 128,
-    'max_depth': 4,
-    'eta': 0.05,
-    'subsample': 1.0,
-}
 
 (
     eagles_true_dif,
@@ -267,8 +282,16 @@ best_hyper = {
 ) = test_xgboost_feature(
     2,
     feat_name='DIF',
-    hyper=best_hyper
+    hyper=best_hyper_dif
 )
+
+timestamps_eagles = pd.date_range(
+    start=datetime(2024, 12, 25, 10, 20),
+    end=datetime(2024, 12, 25, 16, 40),
+    periods=eagles_x.shape[0]
+)
+
+
 
 timestamps_eagles = pd.date_range(
     start=datetime(2024, 12, 25, 10, 20),
@@ -429,7 +452,6 @@ plt.savefig(
     pil_kwargs={"compression": "tiff_lzw"}
 )
 plt.close(fig)
-exit()
 
 
 hyper = {
@@ -618,27 +640,32 @@ plt.savefig(
 plt.close()
 
 test_mmsis = np.load(
-    '../../output/data_eagles_vezhen/qrf/test-mmsis2.npy',
+    f'{DATA_DIR}/qrf/test-mmsis2.npy',
     allow_pickle=True
 )
 test_days = np.load(
-    '../../output/data_eagles_vezhen/qrf/test-days2.npy',
+    f'{DATA_DIR}/qrf/test-days2.npy',
     allow_pickle=True
 )
 
 def calc_false_positve(var_num: int, thresh: float):
+    best_hyper_map = {
+        0: best_hyper_cog,
+        1: best_hyper_delta_dif,
+        2: best_hyper_dif,
+    }
     model_low = xgb.XGBRegressor(
         objective='reg:quantileerror',
         quantile_alpha=0.025,
         device='gpu',
-        **best_hyper
+        **best_hyper_map[var_num]
     )
 
     model_high = xgb.XGBRegressor(
         objective='reg:quantileerror',
         quantile_alpha=0.975,
         device='gpu',
-        **best_hyper
+        **best_hyper_map[var_num]
     )
 
     model_low.fit(X_train, y_train[:, var_num])
@@ -700,7 +727,7 @@ def calculate_nmr(X_test_values, feature_names, quantile_alpha):
         objective='reg:quantileerror',
         quantile_alpha=quantile_alpha,
         device='gpu',
-        **best_hyper
+        **best_hyper_dif
     )
 
     while X_train_df.shape[1] != 1:

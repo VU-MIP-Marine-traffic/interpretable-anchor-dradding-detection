@@ -49,26 +49,28 @@ df_ = (
 plt.style.use('bmh')
 plt.rcParams['axes.facecolor'] = 'white'
 
-sns.kdeplot(data=df_, x='SPEED', y='cog_delta_abs', fill=True)
-plt.ylabel(r'$|\Delta COG|$', size=16)
-plt.xlabel('SOG', size=16)
-plt.title(r'Absolute value of $\Delta COG$ and SOG', size=20)
-plt.tight_layout()
-plt.savefig('../images/delta_cog_speed.pdf', format='pdf')
-plt.close()
+fig, axs = plt.subplots(ncols=3, figsize=(12,4))
 
-sns.kdeplot(data=df_, x='SPEED', y='dif_abs', fill=True)
-plt.ylabel(r'$|DIF|$', size=16)
-plt.xlabel('SOG', size=16)
-plt.title(r'Absolute value of $DIF$ and SOG', size=20)
-plt.tight_layout()
-plt.savefig('../images/dif_speed.pdf', format='pdf')
-plt.close()
+sns.kdeplot(data=df_, x='SPEED', y='cog_delta_abs', fill=True, ax=axs[0])
+axs[0].set_ylabel(r'$|\Delta COG|$', size=16)
+axs[0].set_xlabel('SOG', size=16)
+axs[0].set_title(r'$|\Delta COG|$ and SOG', size=20)
 
-sns.kdeplot(data=df_, x='SPEED', y='delta_dif_abs', fill=True)
-plt.ylabel(r'$|\Delta DIF|$', size=16)
-plt.xlabel('SOG', size=16)
-plt.title(r'Absolute value of $\Delta DIF$ and SOG', size=20)
+sns.kdeplot(data=df_, x='SPEED', y='dif_abs', fill=True, ax=axs[1])
+axs[1].set_ylabel(r'$|DIF|$', size=16)
+axs[1].set_xlabel('SOG', size=16)
+axs[1].set_title(r'$|DIF|$ and SOG', size=20)
+
+sns.kdeplot(data=df_, x='SPEED', y='delta_dif_abs', fill=True, ax=axs[2])
+axs[2].set_ylabel(r'$|\Delta DIF|$', size=16)
+axs[2].set_xlabel('SOG', size=16)
+axs[2].set_title(r'$|\Delta DIF|$ and SOG', size=20)
+
 plt.tight_layout()
-plt.savefig('../images/delta_dif_speed.pdf', format='pdf')
-plt.close()
+plt.savefig(
+    '../images/kde-plots.tif',
+    format='tiff',
+    dpi=1000,
+    bbox_inches='tight',
+    pil_kwargs={'compression': 'tiff_lzw'},
+)

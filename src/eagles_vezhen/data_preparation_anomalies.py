@@ -205,7 +205,7 @@ for mmsi, mmsi_df in df.groupby('MMSI'):
 eagles_x, eagles_y = data[EAGLES_MMSI]
 vezhen_x, vezhen_y = data[VEZHEN_MMSI]
 
-eagles_x.dump(f'output/data_eagles_vezhen/{MODE}/eagles_x3.npy')
-eagles_y.dump(f'output/data_eagles_vezhen/{MODE}/eagles_y3.npy')
-vezhen_x.dump(f'output/data_eagles_vezhen/{MODE}/vezhen_x3.npy')
-vezhen_y.dump(f'output/data_eagles_vezhen/{MODE}/vezhen_y3.npy')
+eagles_x.dump(f'output/data_eagles_vezhen_v2/{MODE}/eagles_x3.npy')
+eagles_y.dump(f'output/data_eagles_vezhen_v2/{MODE}/eagles_y3.npy')
+vezhen_x.dump(f'output/data_eagles_vezhen_v2/{MODE}/vezhen_x3.npy')
+vezhen_y.dump(f'output/data_eagles_vezhen_v2/{MODE}/vezhen_y3.npy')
