@@ -1,0 +1,58 @@
+{
+    "best_model_EV": {
+        "n_features": 4,
+        "latent_dim": 128,
+        "seq_len": 145,
+        "pred_len": 0,
+        "n_layers": 0,
+        "n_heads": 0,
+        "dim_feedforward": 0,
+        "network_mode": "fc",
+        "num_classes": 6,
+        "class_pantypes": 6,
+        "is_elim": false,
+        "preproc_mode": "tensor",
+        "min_length": 50,
+        "test_start_date_string": "2025-01-21T00:00:00",
+        "test_end_date_string": "2025-01-25T23:59:59",
+        "period": false,
+        "from_year": null,
+        "window_in_months": 12,
+        "ratio_before_after": [
+            1,
+            0
+        ],
+        "val_split": 0.2,
+        "batch_size": 64,
+        "num_epochs": 2000,
+        "dropout_rate": 0.1,
+        "activation_function": "relu",
+        "initial_lr": 0.0001,
+        "print_counter": 100,
+        "num_workers": 0,
+        "early_stopping": 200,
+        "coefs": {
+            "crs_ent": 1,
+            "recon": 1,
+            "kl": 0.1,
+            "vol": 1,
+            "orth": 0,
+            "proto": 1
+        },
+        "proto_loss_weights": {
+            "L_phys": 10,
+            "L_slow": 1,
+            "L_fast": 1,
+            "L_std": 1,
+            "L_land": 0.1
+        },
+        "v_factor": 1,
+        "v_factor_init": 1,
+        "seed": 42,
+        "num_pantypes": 6,
+        "train_path": "models/best_model_EV/",
+        "data_path": "../../../data/processed/EV_data/",
+        "fine_tune_path": "models/best_model_EV/fine_tune/",
+        "polygon_area": "POLYGON((18.0 57.0,18.0 60.5,26.25 60.5,26.25 57.0,18.0 57.0))"
+    }
+}

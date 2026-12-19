@@ -1,0 +1,31 @@
+channels:
+  - defaults
+  - conda-forge
+
+dependencies:
+  - numpy
+  - pandas
+  - matplotlib
+  - seaborn
+  - tqdm
+  - geopandas
+  - shapely
+  - folium
+  - ipykernel
+  - notebook
+  - pip
+
+  - pip:
+    - -r requirements.txt
+    - black
+    - flake8
+    - isort
+    - mypy
+    - setuptools
+    - beautifulsoup4
+    - click
+    - requests
+    - python-dotenv
+    - mkdocs
+    - umap-learn
+    - -e .

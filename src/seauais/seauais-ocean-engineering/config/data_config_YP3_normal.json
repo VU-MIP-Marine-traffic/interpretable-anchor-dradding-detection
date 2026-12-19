@@ -1,0 +1,18 @@
+{
+    "start_date_string": "2024-11-01T00:00:00",
+    "end_date_string": "2024-11-30T00:00:00",
+    "polygon_area": "POLYGON((17.158265 76.77251,17.158265 79.45649,7.910835 79.45649,7.910835 76.77251,17.158265 76.77251))",
+    "raw_path": "data/raw/Svalbard_Full/",
+    "processed_path": "data/processed/Svalbard_Full/",
+    "formatted_trajectories": "./data/raw/Svalbard_Full/formatted_trajectories.pkl",
+    "column_names": ["mmsi",
+                     "date time utc",
+                     "longitude",
+                     "latitude",
+                     "course over ground",
+                     "speed over ground"],
+    "test_start_date_string": "2022-01-01T00:00:00",
+    "test_end_date_string": "2022-06-30T00:00:00",
+    "interval": 1,
+    "sample_rate": "5min"
+}

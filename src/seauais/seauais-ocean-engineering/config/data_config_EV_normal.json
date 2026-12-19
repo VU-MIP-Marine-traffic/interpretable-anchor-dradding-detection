@@ -1,0 +1,18 @@
+{
+    "start_date_string": "2024-12-25T00:00:00",
+    "end_date_string": "2025-01-26T00:00:00",
+    "raw_path": "../../../data/raw/EV_data/",
+    "polygon_area": "POLYGON((18.0 57.0,18.0 60.5,26.25 60.5,26.25 57.0,18.0 57.0))",
+    "processed_path": "../../../data/processed/EV_data/",
+    "formatted_trajectories": "../../../data/raw/EV_data/formatted_trajectories.pkl",
+    "column_names": ["mmsi",
+                     "date time utc",
+                     "longitude",
+                     "latitude",
+                     "course over ground",
+                     "speed over ground"],
+    "test_start_date_string": "2025-01-21T00:00:00",
+    "test_end_date_string": "2025-01-26T00:00:00",
+    "interval": 1,
+    "sample_rate": "5min"
+}
