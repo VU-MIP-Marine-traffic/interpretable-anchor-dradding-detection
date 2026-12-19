@@ -1,4 +1,4 @@
-# To run first run (using qrf-venv) python -m src.eagles_vezhen.data_preparation_eagles  
+# To run first run (using qrf-venv) python -m src.eagles_vezhen.data_preparation_eagles
 
 # Trimmed by Claude (Anthropic): removed the unused Stormglass request code,
 # lat/lon and loop debugging, unused imports and variables, and notebook markers;

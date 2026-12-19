@@ -11,6 +11,8 @@ import pickle
 import random
 from datetime import timedelta, date
 
+from numpy.matlib import quantile
+
 if len(sys.argv) < 2:
     MODE = 'qrf'
 elif sys.argv[1] == 'lstm-ae':
@@ -77,7 +79,7 @@ def merge_with_meteo(
 
     weather_row = weather_df.loc[(time, lat, lon), :]
 
-    data = np.concatenate( 
+    data = np.concatenate(
         [row.values, weather_row.values[0]]
     )
 
@@ -147,7 +149,7 @@ def prepare_time_series(
 def partition_groups_by_time(mmsi_day, train_frac=0.7, val_frac=0.15):
     """
     Chronological split: earliest days -> train, next -> val, latest -> test.
-    
+
     Co-authored by Claude Sonnet 5.5
     """
 
@@ -350,6 +352,8 @@ if __name__ == "__main__":
     val_mmsis = []
     val_days = []
 
+    lenghts = []
+
     for (mmsi, day), mmsi_df in df.groupby(['MMSI', 'day']):
 
         # Pasalinti NA ir trackinti timestamps
@@ -365,6 +369,8 @@ if __name__ == "__main__":
         mmsi_timestamps[(mmsi, day)] = mmsi_timestamps\
             [(mmsi, day)]\
             [~na_mask].copy()
+
+        lenghts.append(mmsi_df.shape[0])
 
         X_arr, y_arr = prepare_time_series(mmsi_df)
 
@@ -444,3 +450,5 @@ if __name__ == "__main__":
     print('Number of ships:', test_counts)
 
     print('Total sequences:', X_train.shape[0] + X_val.shape[0] + X_test.shape[0])
+
+    print('Ships lengths.\n', 'Md:', np.median(lenghts), 'p10', np.quantile(lenghts, 0.1), 'p25', np.quantile(lenghts, 0.25), 'max', np.max(lenghts))
